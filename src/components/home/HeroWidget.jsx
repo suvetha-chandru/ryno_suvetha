@@ -386,7 +386,7 @@ function HeroWidget() {
                       <div><dt>Base fare</dt><dd>{currency.format(quoteResult.baseFare)}</dd></div>
                       <div><dt>Per km ({currency.format(quoteResult.perKm)} × {quoteResult.distance} km)</dt><dd>{currency.format(quoteResult.distanceFare)}</dd></div>
                       <div><dt>Loading charge</dt><dd>{currency.format(quoteResult.loadingCharge)}</dd></div>
-                      <div><dt>GST @ 18% (demo assumption)</dt><dd>{currency.format(quoteResult.gst)}</dd></div>
+                      <div><dt>GST @ 18%</dt><dd>{currency.format(quoteResult.gst)}</dd></div>
                       <div className="fare-total"><dt>Estimated total</dt><dd>{currency.format(quoteResult.total)}</dd></div>
                     </dl>
                     <p className="fare-note">Indicative estimate; final quote may vary by access and handling requirements.</p>
