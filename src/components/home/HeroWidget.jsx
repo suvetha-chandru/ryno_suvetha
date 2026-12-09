@@ -6,7 +6,7 @@ import cities, { getDistanceKm } from '../../data/cities.js'
 import fleet from '../../data/fleet.js'
 import pincodes from '../../data/pincodes.js'
 import shipments from '../../data/shipments.js'
-import BookingDialog, { readBookings } from './BookingDialog.jsx'
+import BookingDialog, { getPaymentLabel, readBookings } from './BookingDialog.jsx'
 
 const tabs = [
   { id: 'quote', label: 'Get Quote' },
@@ -44,6 +44,7 @@ function HeroWidget() {
   const [pincodeResult, setPincodeResult] = useState(null)
   const [pincodeError, setPincodeError] = useState('')
   const [savedBookings, setSavedBookings] = useState(() => readBookings())
+  const [bookedFlag, setBookedFlag] = useState(false)
   const [focusRequest, setFocusRequest] = useState(0)
   const tabRefs = useRef([])
   const focusTargetRef = useRef(null)
@@ -182,6 +183,23 @@ function HeroWidget() {
     setSavedBookings((current) => [booking, ...current.filter((item) => item.id !== booking.id)].slice(0, 10))
   }
 
+  function handleBookingBooked() {
+    setBookedFlag(true)
+  }
+
+  function handleBookingClosed() {
+    if (!bookedFlag) return
+    setQuoteResult(null)
+    setQuoteErrors({})
+    setPickup('chennai')
+    setDrop('bengaluru')
+    setVehicleId(fleet[0].id)
+    setWeight('500')
+    setBookedFlag(false)
+    focusTargetRef.current = 'pickup'
+    setFocusRequest((request) => request + 1)
+  }
+
   function handlePincodeSubmit(event) {
     event.preventDefault()
     if (!/^\d{6}$/.test(pincode)) {
@@ -255,6 +273,7 @@ function HeroWidget() {
                   onChange={(event) => {
                     setPickup(event.target.value)
                     setQuoteResult(null)
+                    setBookedFlag(false)
                     setQuoteErrors((errors) => ({ ...errors, route: '' }))
                   }}
                 >
@@ -273,6 +292,7 @@ function HeroWidget() {
                   onChange={(event) => {
                     setDrop(event.target.value)
                     setQuoteResult(null)
+                    setBookedFlag(false)
                     setQuoteErrors((errors) => ({ ...errors, route: '' }))
                   }}
                 >
@@ -295,6 +315,7 @@ function HeroWidget() {
                   onChange={(event) => {
                     setVehicleId(event.target.value)
                     setQuoteResult(null)
+                    setBookedFlag(false)
                     setQuoteErrors((errors) => ({ ...errors, weight: '' }))
                   }}
                 >
@@ -323,9 +344,11 @@ function HeroWidget() {
                   onChange={(event) => {
                     setWeight(event.target.value)
                     setQuoteResult(null)
+                    setBookedFlag(false)
                     setQuoteErrors((errors) => ({ ...errors, weight: '' }))
                   }}
                 />
+                <span className="field-hint">Charged on the higher of actual or volumetric weight. Final weight is confirmed at pickup.</span>
                 {quoteErrors.weight && (
                   <p className="field-error" id="weight-error" role="alert">
                     {quoteErrors.weight}
@@ -363,7 +386,7 @@ function HeroWidget() {
                       <div><dt>Base fare</dt><dd>{currency.format(quoteResult.baseFare)}</dd></div>
                       <div><dt>Per km ({currency.format(quoteResult.perKm)} × {quoteResult.distance} km)</dt><dd>{currency.format(quoteResult.distanceFare)}</dd></div>
                       <div><dt>Loading charge</dt><dd>{currency.format(quoteResult.loadingCharge)}</dd></div>
-                      <div><dt>GST (18%)</dt><dd>{currency.format(quoteResult.gst)}</dd></div>
+                      <div><dt>GST @ 18% (demo assumption)</dt><dd>{currency.format(quoteResult.gst)}</dd></div>
                       <div className="fare-total"><dt>Estimated total</dt><dd>{currency.format(quoteResult.total)}</dd></div>
                     </dl>
                     <p className="fare-note">Indicative estimate; final quote may vary by access and handling requirements.</p>
@@ -459,6 +482,9 @@ function HeroWidget() {
                       <div><span>Estimated delivery</span><strong>{shipmentResult.eta}</strong></div>
                       <div><span>Vehicle</span><strong>{shipmentResult.vehicle}</strong></div>
                       <div><span>LR number</span><strong>{shipmentResult.lrNumber}</strong></div>
+                      {savedBookings.some((booking) => booking.id === shipmentResult.id) && shipmentResult.payment && (
+                        <div><span>Payment</span><strong>{getPaymentLabel(shipmentResult.payment)}</strong></div>
+                      )}
                     </div>
                     <h3 className="timeline-title">Shipment journey</h3>
                     <ol className="shipment-timeline">
@@ -561,7 +587,7 @@ function HeroWidget() {
           </div>
         )}
       </div>
-      {quoteResult && <BookingDialog ref={bookingDialogRef} triggerRef={bookButtonRef} quoteResult={quoteResult} vehicle={selectedVehicle} weight={weight} onCreated={handleBookingCreated} />}
+      {quoteResult && <BookingDialog ref={bookingDialogRef} triggerRef={bookButtonRef} quoteResult={quoteResult} vehicle={selectedVehicle} weight={weight} onCreated={handleBookingCreated} onBooked={handleBookingBooked} onClosed={handleBookingClosed} />}
     </div>
   )
 }

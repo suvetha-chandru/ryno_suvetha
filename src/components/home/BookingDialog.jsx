@@ -5,6 +5,11 @@ import { openBookingTrack } from './quoteNavigation.js'
 const slots = ['9:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM']
 const slotLabels = ['9–12 PM', '12–3 PM', '3–6 PM']
 const goodsTypes = ['General goods', 'Electronics', 'Apparel', 'FMCG', 'Machinery', 'Perishables']
+const paymentLabels = { prepaid: 'Prepaid', 'to-pay': 'To-pay', credit: 'Credit account' }
+
+function getPaymentLabel(payment) {
+  return paymentLabels[payment] || 'Not specified'
+}
 
 function tomorrowInput() {
   const date = new Date()
@@ -45,13 +50,14 @@ function readBookings() {
   }
 }
 
-const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, weight, onCreated, triggerRef }, ref) {
+const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, weight, onCreated, onBooked, onClosed, triggerRef }, ref) {
   const dialogRef = useRef(null)
   const titleRef = useRef(null)
   const fieldRefs = useRef({})
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [view, setView] = useState('form')
   const [booking, setBooking] = useState(null)
 
@@ -60,6 +66,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
       setForm(initialForm())
       setErrors({})
       setHasSubmitted(false)
+      setIsSubmitting(false)
       setView('form')
       setBooking(null)
       dialogRef.current?.showModal()
@@ -74,11 +81,18 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
     if (dialogRef.current?.open) dialogRef.current.close()
   }
 
+  function handleCancel(event) {
+    event.preventDefault()
+    closeDialog()
+  }
+
   function handleClose() {
     setView('form')
     setErrors({})
     setHasSubmitted(false)
+    setIsSubmitting(false)
     triggerRef?.current?.focus()
+    onClosed?.()
   }
 
   function updateField(event) {
@@ -110,10 +124,13 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
 
   function handleSubmit(event) {
     event.preventDefault()
+    if (isSubmitting) return
+    setIsSubmitting(true)
     setHasSubmitted(true)
     const nextErrors = validate()
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
+      setIsSubmitting(false)
       focusFirstError(nextErrors)
       return
     }
@@ -129,6 +146,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
       eta: `${formatDate(form.pickupDate)} · ${form.slot}`,
       vehicle: vehicle.name,
       vehicleId: vehicle.id,
+      payment: form.payment === 'Pay on delivery' ? 'to-pay' : form.payment === 'Credit account' ? 'credit' : 'prepaid',
       lrNumber: makeLrNumber(sequence),
       status: 'Pickup scheduled',
       weight: `${weight} kg`,
@@ -151,13 +169,14 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
     }
     setBooking(nextBooking)
     setView('confirmation')
+    onBooked?.(nextBooking)
     onCreated(nextBooking)
   }
 
   const declaredValue = Number(form.declaredValue)
 
   return (
-    <dialog ref={dialogRef} className="booking-dialog" aria-labelledby="booking-dialog-title" onClose={handleClose}>
+    <dialog ref={dialogRef} className="booking-dialog" aria-labelledby="booking-dialog-title" onClose={handleClose} onCancel={handleCancel}>
       <div className="booking-dialog-inner">
         <button className="booking-dialog-close" type="button" onClick={closeDialog} aria-label="Close booking dialog">
           <X size={20} aria-hidden="true" />
@@ -171,11 +190,12 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
               <div><dt>Route</dt><dd>{booking.route.from} → {booking.route.to}</dd></div>
               <div><dt>Pickup</dt><dd>{formatDate(booking.pickupDate)} · {booking.slot}</dd></div>
               <div><dt>Fare</dt><dd>₹{booking.total.toLocaleString('en-IN')}</dd></div>
+              <div><dt>Payment</dt><dd>{getPaymentLabel(booking.payment)}</dd></div>
             </dl>
             <p className="booking-demo-note">Demo booking: no payment is taken and no pickup is scheduled.</p>
             <div className="booking-actions">
               <button className="widget-submit" type="button" onClick={() => { openBookingTrack(booking); closeDialog() }}>Track this shipment <ArrowRight size={17} aria-hidden="true" /></button>
-              <button className="btn btn-ghost" type="button" onClick={() => { setForm(initialForm()); setView('form') }}>Book another</button>
+              <button className="btn btn-ghost" type="button" onClick={() => { setForm(initialForm()); setIsSubmitting(false); setView('form') }}>Book another</button>
               <button className="booking-text-button" type="button" onClick={closeDialog}>Close</button>
             </div>
           </div>
@@ -235,7 +255,7 @@ const BookingDialog = forwardRef(function BookingDialog({ quoteResult, vehicle, 
                 ))}
               </div>
             </fieldset>
-            <button className="widget-submit booking-confirm-button" type="submit">Confirm booking <ArrowRight size={17} aria-hidden="true" /></button>
+              <button className="widget-submit booking-confirm-button" type="submit" disabled={isSubmitting}>Confirm booking <ArrowRight size={17} aria-hidden="true" /></button>
           </form>
         )}
       </div>
@@ -271,5 +291,5 @@ function BookingSelect({ id, label, name, value, onChange, fieldRefs, children }
   )
 }
 
-export { readBookings }
+export { getPaymentLabel, readBookings }
 export default BookingDialog

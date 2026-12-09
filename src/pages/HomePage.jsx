@@ -5,7 +5,7 @@ import KpiOverview from '../components/home/KpiOverview.jsx'
 import usePageMeta from '../hooks/usePageMeta.js'
 
 function HomePage() {
-  usePageMeta('Ryno | Dependable freight, mile after mile', 'Dependable freight and logistics for Indian businesses, with transparent quotes, tracking and a right-sized fleet.')
+  usePageMeta('Ryno Logistics')
 
   return (
     <>

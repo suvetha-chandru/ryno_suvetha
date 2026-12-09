@@ -35,6 +35,7 @@ function KpiSection() {
       id="performance"
       tone="dark"
       className="kpi-section"
+      headingLevel="h1"
       eyebrow="Network performance"
       title={<>Performance you can measure <span className="status-chip is-in-transit sample-data-chip">Sample data</span></>}
       subtitle="A transparent view of delivery speed, service quality and fleet productivity across India."

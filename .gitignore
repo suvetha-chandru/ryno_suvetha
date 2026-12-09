@@ -1,2 +1,47 @@
+# Dependencies
+node_modules/
+
+# Reference image (your existing entry)
 scripts/data/reference-india.jpg
-node_modules
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Env files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Tooling caches
+.vite/
+.eslintcache
+coverage/
+*.tsbuildinfo
+
+# Local deploy state
+.vercel/
+.netlify/
+
+# AI-agent working files and internal review reports
+AUDIT_REPORT.md
+EXTRA_REPORT.md
+AUDIT_2.md
+CLAUDE.md
+AGENTS.md

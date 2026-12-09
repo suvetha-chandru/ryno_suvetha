@@ -48,6 +48,7 @@ function Services() {
     <Section
       id="services"
       tone="light"
+      headingLevel="h1"
       eyebrow="What we move"
       title="Freight solutions for every mile"
     >

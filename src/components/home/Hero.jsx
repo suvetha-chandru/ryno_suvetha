@@ -69,7 +69,7 @@ function HeroTruckScene() {
 const trustBadges = [
   { label: 'ISO 9001:2015', Icon: ShieldCheck },
   { label: 'GPS / telematics', Icon: Radio },
-  { label: 'Insured cargo', Icon: PackageCheck },
+  { label: 'Cargo cover available', Icon: PackageCheck },
   { label: 'GST and e-way bill ready', Icon: FileCheck2 },
 ]
 
